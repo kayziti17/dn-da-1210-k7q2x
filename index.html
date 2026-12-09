@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chúc mừng sinh nhật Diễm Anh</title>
+<meta name="description" content="Một món quà nhỏ gửi Trần Diễm Anh nhân ngày sinh nhật 10 tháng 12.">
+<meta name="theme-color" content="#FFD3DF">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 56C10 40 6 28 6 20a14 14 0 0 1 26-7 14 14 0 0 1 26 7c0 8-4 20-26 36z' fill='%23F2426E' stroke='%233B1330' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header class="hud" aria-label="Tiến trình">
+  <ol class="hud__hearts" id="hud" aria-label="Các màn đã mở"></ol>
+  <button class="hud__mute" id="mute" type="button" aria-pressed="false" aria-label="Tắt âm thanh">
+    <svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+</header>
+
+<main id="stage">
+
+  <!-- 1. MỞ QUÀ -->
+  <section id="gate" class="scene scene--gate" data-title="Mở quà">
+    <div class="deco" data-deco="gate"></div>
+    <p class="gate__count" id="countdown" aria-live="off"></p>
+    <h1 class="gate__title">
+      <span class="gate__line">Diễm Anh ơi,</span>
+      <span class="gate__line gate__line--big">có quà nè!</span>
+    </h1>
+    <button class="gift" id="giftBtn" type="button" aria-label="Chạm vào hộp quà để mở">
+      <svg id="gift" viewBox="0 0 240 250" aria-hidden="true">
+        <ellipse cx="120" cy="236" rx="90" ry="10" fill="rgba(59,19,48,.2)"/>
+        <g id="giftBody">
+          <rect x="44" y="112" width="152" height="118" rx="14" fill="#F2426E" stroke="#3B1330" stroke-width="6"/>
+          <g fill="#FFC2D1"><circle cx="70" cy="142" r="5"/><circle cx="170" cy="150" r="5"/><circle cx="68" cy="202" r="5"/><circle cx="172" cy="208" r="5"/><circle cx="88" cy="174" r="4"/><circle cx="154" cy="182" r="4"/></g>
+          <rect x="104" y="112" width="32" height="118" fill="#FFD66B" stroke="#3B1330" stroke-width="6"/>
+        </g>
+        <g id="giftLid">
+          <rect x="32" y="82" width="176" height="42" rx="12" fill="#FF7A9C" stroke="#3B1330" stroke-width="6"/>
+          <rect x="104" y="82" width="32" height="42" fill="#FFD66B" stroke="#3B1330" stroke-width="6"/>
+          <g id="giftBow">
+            <path d="M120 82C82 28 34 50 68 80c16 11 40 7 52 2z" fill="#FFD66B" stroke="#3B1330" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M120 82c38-54 86-32 52-2-16 11-40 7-52 2z" fill="#FFD66B" stroke="#3B1330" stroke-width="6" stroke-linejoin="round"/>
+            <circle cx="120" cy="82" r="12" fill="#FFB020" stroke="#3B1330" stroke-width="6"/>
+          </g>
+        </g>
+      </svg>
+    </button>
+    <div class="gate__pips" id="pips" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p class="gate__hint" id="giftHint">Chạm vào hộp quà 3 lần nha</p>
+  </section>
+
+  <!-- 2. THỔI NẾN -->
+  <section id="cake" class="scene scene--cake" data-title="Thổi nến" hidden>
+    <div class="stars" aria-hidden="true"></div>
+    <div class="cake__top">
+      <div class="cake__prompt">
+        <p class="script">Tuổi mới sắp bắt đầu</p>
+        <h2 class="cake__ask">Ước một điều thật to<br>rồi thổi nến nhé</h2>
+      </div>
+      <div class="cake__party" aria-live="polite">
+        <div class="cake__row">
+          <p class="script">Chúc mừng sinh nhật</p>
+          <button class="age" id="age" type="button" aria-label="Mười chín tuổi"><span>19</span><small>tuổi</small></button>
+        </div>
+        <h2 class="cake__name" id="partyName" aria-label="Diễm Anh"></h2>
+      </div>
+    </div>
+
+    <div class="cake__stage" id="cakeStage">
+      <svg class="cake__svg" id="cakeSvg" viewBox="0 0 320 300" aria-label="Chiếc bánh sinh nhật có hai cây nến số 1 và 9" role="img">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#FFE9A8" stop-opacity=".95"/>
+            <stop offset="1" stop-color="#FFB86B" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="160" cy="276" rx="146" ry="15" fill="#FFF4EC" stroke="#3B1330" stroke-width="5"/>
+        <rect x="40" y="172" width="240" height="94" rx="18" fill="#FF8FB1" stroke="#3B1330" stroke-width="5"/>
+        <g fill="#FFD66B"><rect x="64" y="212" width="12" height="5" rx="2.5" transform="rotate(-24 70 214)"/><rect x="118" y="230" width="12" height="5" rx="2.5" transform="rotate(30 124 232)"/><rect x="196" y="214" width="12" height="5" rx="2.5" transform="rotate(-12 202 216)"/><rect x="244" y="236" width="12" height="5" rx="2.5" transform="rotate(34 250 238)"/></g>
+        <g fill="#8FD3FF"><rect x="92" y="198" width="12" height="5" rx="2.5" transform="rotate(40 98 200)"/><rect x="160" y="246" width="12" height="5" rx="2.5" transform="rotate(-30 166 248)"/><rect x="226" y="198" width="12" height="5" rx="2.5" transform="rotate(20 232 200)"/></g>
+        <g fill="#FFFFFF"><rect x="60" y="238" width="12" height="5" rx="2.5" transform="rotate(8 66 240)"/><rect x="140" y="206" width="12" height="5" rx="2.5" transform="rotate(-40 146 208)"/><rect x="270" y="212" width="0" height="0"/></g>
+        <path d="M40 174H280V192a15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0 15 15 0 0 1-30 0Z" fill="#FFF4EC" stroke="#3B1330" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="80" y="110" width="160" height="68" rx="16" fill="#FFD3DF" stroke="#3B1330" stroke-width="5"/>
+        <path d="M80 112H240V128a16 16 0 0 1-32 0 16 16 0 0 1-32 0 16 16 0 0 1-32 0 16 16 0 0 1-32 0 16 16 0 0 1-32 0Z" fill="#FFF4EC" stroke="#3B1330" stroke-width="5" stroke-linejoin="round"/>
+        <g class="berry"><circle cx="97" cy="106" r="8" fill="#F2426E" stroke="#3B1330" stroke-width="4"/><path d="M91 99l6 3 6-3-3 5h-6z" fill="#8EE3B5" stroke="#3B1330" stroke-width="3" stroke-linejoin="round"/></g>
+        <g class="berry"><circle cx="224" cy="106" r="8" fill="#F2426E" stroke="#3B1330" stroke-width="4"/><path d="M218 99l6 3 6-3-3 5h-6z" fill="#8EE3B5" stroke="#3B1330" stroke-width="3" stroke-linejoin="round"/></g>
+
+        <g id="candles">
+          <text x="128" y="114" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="800" font-size="96" fill="#8FD3FF" stroke="#3B1330" stroke-width="7" stroke-linejoin="round" paint-order="stroke">1</text>
+          <text x="192" y="114" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="800" font-size="96" fill="#FFD66B" stroke="#3B1330" stroke-width="7" stroke-linejoin="round" paint-order="stroke">9</text>
+          <g class="flamewrap" transform="translate(133 34)">
+            <circle class="glow" r="46" fill="url(#glow)"/>
+            <path class="wick" d="M0 14V4" stroke="#3B1330" stroke-width="4" stroke-linecap="round"/>
+            <g class="flame"><path d="M0-22C9-9 11 1 0 7-11 1-9-9 0-22z" fill="#FFB020" stroke="#3B1330" stroke-width="3.5" stroke-linejoin="round"/><path d="M0-9C4-3 5 1 0 4-5 1-4-3 0-9z" fill="#FFF4C2"/></g>
+            <path class="smoke" d="M0 0C-9-14 9-26 0-42S9-70 0-86" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <g class="flamewrap" transform="translate(193 34)">
+            <circle class="glow" r="46" fill="url(#glow)"/>
+            <path class="wick" d="M0 14V4" stroke="#3B1330" stroke-width="4" stroke-linecap="round"/>
+            <g class="flame flame--b"><path d="M0-22C9-9 11 1 0 7-11 1-9-9 0-22z" fill="#FFB020" stroke="#3B1330" stroke-width="3.5" stroke-linejoin="round"/><path d="M0-9C4-3 5 1 0 4-5 1-4-3 0-9z" fill="#FFF4C2"/></g>
+            <path class="smoke smoke--b" d="M0 0C-9-14 9-26 0-42S9-70 0-86" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="cake__bottom">
+      <div class="cake__blow">
+        <button class="blow" id="blowBtn" type="button" aria-describedby="blowHint">
+          <svg class="blow__ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle id="blowRing" cx="60" cy="60" r="54" fill="none" stroke="#FFD66B" stroke-width="8" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="339.3" stroke-dashoffset="339.3"/></svg>
+          <span class="blow__label">Giữ<br>để thổi</span>
+        </button>
+        <p class="cake__hint" id="blowHint">Giữ chặt nút cho tới khi nến tắt</p>
+        <button class="linkbtn" id="micBtn" type="button">Hoặc thổi thẳng vào micro</button>
+      </div>
+      <div class="cake__after">
+        <p class="cake__wish">Chúc Diễm Anh luôn xinh, luôn vui, luôn được yêu thật nhiều.</p>
+        <button class="btn" id="cakeNext" type="button">Còn nhiều bất ngờ nữa</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. BÓNG BAY -->
+  <section id="balloons" class="scene scene--balloons has-bunting" data-title="Bóng bay" hidden>
+    <div class="deco" data-deco="balloons"></div>
+    <h2 class="h2">Mỗi quả bóng giấu một bức ảnh</h2>
+    <p class="sub">Chạm để làm nổ bóng<span class="count" id="balloonCount" aria-live="polite">0/8</span></p>
+    <div class="sky" id="sky"></div>
+    <div class="lines" id="lines"></div>
+    <button class="btn is-hidden" id="balloonNext" type="button">Xem thêm kỷ niệm</button>
+  </section>
+
+  <!-- 4. CHỒNG ẢNH -->
+  <section id="deck" class="scene scene--deck has-bunting" data-title="Kỷ niệm" hidden>
+    <div class="deco" data-deco="deck"></div>
+    <h2 class="h2">Lật lại những ngày xinh</h2>
+    <p class="sub">Vuốt ảnh sang hai bên<span class="count" id="deckCount" aria-live="polite">1/15</span></p>
+    <div class="deck" id="deckStack" tabindex="0" role="group" aria-label="Chồng ảnh. Dùng phím mũi tên trái phải để lật"></div>
+    <div class="deck__actions">
+      <button class="btn btn--ghost" id="deckPrev" type="button">Lật tiếp</button>
+      <button class="btn is-hidden" id="deckNext" type="button">Vào photobooth</button>
+    </div>
+  </section>
+
+  <!-- 5. PHOTOBOOTH -->
+  <section id="booth" class="scene scene--booth has-bunting" data-title="Photobooth" hidden>
+    <h2 class="h2 h2--light">Photobooth riêng của hai đứa</h2>
+    <p class="sub sub--light" id="boothSub">Chụp 4 tấm nhé</p>
+    <div class="booth" id="boothBox">
+      <div class="booth__room">
+        <div class="booth__view" id="view">
+          <div class="booth__idle" id="viewIdle" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="none" stroke="#fff" stroke-width="5"/><circle cx="32" cy="34" r="9" fill="#fff"/><rect x="22" y="8" width="20" height="8" rx="3" fill="#fff"/></svg>
+          </div>
+          <img class="booth__shot" id="viewImg" alt="" draggable="false">
+          <div class="booth__count" id="count" aria-live="assertive"></div>
+          <div class="booth__flash" id="flash"></div>
+        </div>
+        <p class="booth__pose" id="pose"></p>
+        <button class="btn btn--shutter" id="shutter" type="button">Chụp</button>
+      </div>
+      <div class="strip" id="strip" aria-label="Dải ảnh photobooth"></div>
+      <div class="curtain" id="curtain">
+        <div class="curtain__half curtain__half--l"></div>
+        <div class="curtain__half curtain__half--r"></div>
+        <button class="btn btn--curtain" id="enterBooth" type="button">Bước vào</button>
+      </div>
+    </div>
+    <div class="booth__done is-hidden" id="boothDone">
+      <button class="btn btn--ghost btn--light" id="saveStrip" type="button">Lưu dải ảnh</button>
+      <button class="btn" id="boothNext" type="button">Mở hộp quà</button>
+    </div>
+    <div class="wall is-hidden" id="wall">
+      <p class="wall__title">Còn đây là những dải ảnh thật</p>
+      <div class="wall__row" id="wallRow"></div>
+    </div>
+  </section>
+
+  <!-- 6. HỘP QUÀ -->
+  <section id="gifts" class="scene scene--gifts has-bunting" data-title="Hộp quà" hidden>
+    <div class="deco" data-deco="gifts"></div>
+    <h2 class="h2">Ba hộp quà nhỏ</h2>
+    <p class="sub">Chạm để mở từng hộp<span class="count" id="giftCount" aria-live="polite">0/3</span></p>
+    <div class="boxes" id="boxes"></div>
+    <ul class="coupons" id="coupons" aria-label="Phiếu quà"></ul>
+    <button class="btn is-hidden" id="giftsNext" type="button">Còn một món quà cuối</button>
+  </section>
+
+  <!-- 7. THIỆP -->
+  <section id="letter" class="scene scene--letter has-bunting" data-title="Tấm thiệp" hidden>
+    <div class="deco" data-deco="letter"></div>
+    <h2 class="h2">Món quà cuối cùng</h2>
+    <p class="sub" id="letterSub">Chạm vào con dấu để mở thiệp</p>
+    <div class="letter" id="letterStage">
+      <div class="env" id="env">
+        <svg class="env__back" viewBox="0 0 300 200" aria-hidden="true"><rect x="3" y="3" width="294" height="194" rx="12" fill="#FFC2D1" stroke="#3B1330" stroke-width="5"/></svg>
+        <svg class="env__front" viewBox="0 0 300 200" aria-hidden="true">
+          <path d="M5 192 150 98 295 192a8 8 0 0 1-8 5H13a8 8 0 0 1-8-5z" fill="#FF9DBB" stroke="#3B1330" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M5 8 150 100 5 192z" fill="#FFB1C8" stroke="#3B1330" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M295 8 150 100 295 192z" fill="#FFB1C8" stroke="#3B1330" stroke-width="5" stroke-linejoin="round"/>
+        </svg>
+        <div class="env__flap" id="flap"><svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path d="M5 5H295L150 112z" fill="#F2426E" stroke="#3B1330" stroke-width="5" stroke-linejoin="round"/></svg></div>
+        <button class="seal" id="seal" type="button" aria-label="Mở tấm thiệp">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 52C12 38 8 28 8 21a13 13 0 0 1 24-6 13 13 0 0 1 24 6c0 7-4 17-24 31z" fill="#fff"/></svg>
+        </button>
+      </div>
+      <article class="card" id="card" aria-live="polite">
+        <span class="card__tape card__tape--a"></span>
+        <span class="card__tape card__tape--b"></span>
+        <img class="card__photo" id="cardPhoto" alt="Hai bàn tay ghép thành hình trái tim" draggable="false">
+        <h3 class="card__to" id="cardTo"></h3>
+        <div class="card__body" id="cardBody"></div>
+        <p class="card__sign" id="cardSign"></p>
+      </article>
+    </div>
+    <div class="finale is-hidden" id="finale">
+      <button class="btn" id="boom" type="button">Bắn pháo hoa</button>
+      <button class="btn btn--ghost" id="again" type="button">Nghe lại bài hát</button>
+      <button class="btn btn--ghost" id="restart" type="button">Xem lại từ đầu</button>
+    </div>
+    <p class="foot">Làm riêng cho Diễm Anh, 10.12.2007 đến 10.12.2026.</p>
+  </section>
+
+</main>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lightbox__close" id="lbClose" type="button" aria-label="Đóng ảnh">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+  </button>
+  <figure class="lightbox__fig"><img id="lbImg" alt="" draggable="false"><figcaption id="lbCap"></figcaption></figure>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="loi-nhan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
