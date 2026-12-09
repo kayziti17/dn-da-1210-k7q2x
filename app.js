@@ -13,7 +13,7 @@
     ten: 'Diễm Anh',
     // Nhạc nền phát từ YouTube (HIEUTHUHAI - SINH NHẬT). Đổi bài: thay videoId. Tắt nhạc: xóa cả dòng nhacNen. amLuong 0 đến 100.
     // gioiThieuDen = giây kết thúc đoạn nhạc dạo đầu (phát lúc mở quà), sau bài Happy Birthday thì nhạc chính vào từ giây này.
-    nhacNen: { videoId: 'S7KA4tQ483o', amLuong: 45, gioiThieuDen: 12 },
+    nhacNen: { videoId: 'S7KA4tQ483o', amLuong: 45, gioiThieuDen: 10 },
 
     // 8 ảnh nằm sau 8 quả bóng bay
     anhBongBay: [
@@ -212,7 +212,7 @@
      ------------------------------------------------------------------ */
   var BGM = (function () {
     var C = CONFIG.nhacNen || {};
-    var VID = C.videoId, VOL = C.amLuong || 45, INTRO = C.gioiThieuDen || 12;
+    var VID = C.videoId, VOL = C.amLuong || 45, INTRO = C.gioiThieuDen || 10;
     var p = null, ready = false, want = false, muted = false, cur = 0, timer = 0, duckT = 0, watch = 0;
     var phase = 'idle';            // idle, intro, wait, hb, main
     function setV(v) { cur = v; try { p.setVolume(Math.round(v)); } catch (e) {} }
