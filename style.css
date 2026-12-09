@@ -543,3 +543,6 @@ ol,ul{list-style:none}
   .scene{gap:20px}
   .gate__count{font-size:17px}
 }
+
+/* trình phát nhạc nền ẩn (để ngoài màn hình, không dùng display:none để trình duyệt vẫn cho phát) */
+.bgm-host{position:fixed;left:-400px;top:0;width:200px;height:200px;overflow:hidden;pointer-events:none;opacity:.01}

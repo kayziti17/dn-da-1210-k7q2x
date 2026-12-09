@@ -11,6 +11,8 @@
      ------------------------------------------------------------------ */
   var CONFIG = {
     ten: 'Diễm Anh',
+    // Nhạc nền phát từ YouTube (HIEUTHUHAI - SINH NHẬT). Đổi bài: thay videoId. Tắt nhạc: xóa cả dòng nhacNen. amLuong 0 đến 100.
+    nhacNen: { videoId: 'S7KA4tQ483o', amLuong: 45 },
 
     // 8 ảnh nằm sau 8 quả bóng bay
     anhBongBay: [
@@ -201,6 +203,55 @@
         HB.forEach(function (n) { bell(N[n[0]], t, Math.max(0.7, n[1] * beat * 1.8), 0.17); t += n[1] * beat; });
         return t;
       }
+    };
+  })();
+
+  /* ------------------------------------------------------------------
+     NHẠC NỀN: phát qua trình phát YouTube (không tải bài hát về, không chép vào trang)
+     ------------------------------------------------------------------ */
+  var BGM = (function () {
+    var VID = CONFIG.nhacNen && CONFIG.nhacNen.videoId, VOL = (CONFIG.nhacNen && CONFIG.nhacNen.amLuong) || 45;
+    var p = null, ready = false, want = false, muted = false, cur = 0, timer = 0, duckT = 0;
+    function setV(v) { cur = v; try { p.setVolume(Math.round(v)); } catch (e) {} }
+    function fadeTo(v, ms) {
+      clearInterval(timer); if (!ready) return;
+      var from = cur, t0 = Date.now(); ms = ms || 800;
+      timer = setInterval(function () {
+        var k = Math.min(1, (Date.now() - t0) / ms); setV(from + (v - from) * k);
+        if (k >= 1) clearInterval(timer);
+      }, 40);
+    }
+    function prepare() {
+      if (!VID || p || !/^https?:$/.test(location.protocol)) return;
+      var host = document.createElement('div'); host.className = 'bgm-host'; host.setAttribute('aria-hidden', 'true');
+      host.innerHTML = '<div id="bgmPlayer"></div>'; document.body.appendChild(host);
+      window.onYouTubeIframeAPIReady = function () {
+        try {
+          p = new YT.Player('bgmPlayer', {
+            width: 200, height: 200, videoId: VID,
+            playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0, fs: 0, iv_load_policy: 3, origin: location.origin },
+            events: {
+              onReady: function () { ready = true; setV(0); if (muted) p.mute(); if (want) { p.playVideo(); fadeTo(VOL, 1800); } },
+              onStateChange: function (e) { if (e.data === 0) { p.seekTo(0); p.playVideo(); } },
+              onError: function () { want = false; }
+            }
+          });
+        } catch (e) {}
+      };
+      var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.async = true; document.head.appendChild(s);
+    }
+    return {
+      prepare: prepare,
+      start: function () {
+        if (want) return; want = true;
+        if (ready) { try { p.playVideo(); } catch (e) {} fadeTo(VOL, 1800); }
+      },
+      duck: function (ms) {
+        if (!ready || !want) return;
+        clearTimeout(duckT); fadeTo(0, 600);
+        duckT = setTimeout(function () { fadeTo(VOL, 2200); }, ms + 400);
+      },
+      setMuted: function (m) { muted = m; if (ready) { try { m ? p.mute() : p.unMute(); } catch (e) {} } }
     };
   })();
 
@@ -500,7 +551,7 @@
     var HINTS = ['Còn hai lần nữa nè', 'Thêm một lần nữa thôi!'];
     btn.addEventListener('click', function () {
       if (busy) return;
-      Snd.init(); taps++;
+      Snd.init(); BGM.start(); taps++;
       pips[taps - 1].classList.add('on');
       var c = center(btn);
       Snd.pop();
@@ -636,7 +687,7 @@
     var ambient = null, visible = true;
     function party() {
       scene.classList.add('is-party');
-      Snd.melody();
+      BGM.duck(Snd.melody() * 1000);
       var vp = FX.viewport();
       var seq = [[.5, .26, 0], [.2, .36, 380], [.8, .32, 760], [.36, .22, 1200], [.66, .24, 1500]];
       seq.forEach(function (s) { setTimeout(function () { FX.rocket(vp.w * s[0], vp.h * s[1], {}); }, s[2]); });
@@ -1063,7 +1114,7 @@
       });
       setTimeout(function () { FX.rocket(v.w * .5, v.h * .3, { heart: true, color: '#F2426E', add: false }); FX.cannon('l'); FX.cannon('r'); }, 1500);
     });
-    $('#again').addEventListener('click', function () { Snd.init(); Snd.melody(); toast('Chúc mừng sinh nhật!'); });
+    $('#again').addEventListener('click', function () { Snd.init(); BGM.duck(Snd.melody() * 1000); toast('Chúc mừng sinh nhật!'); });
     $('#restart').addEventListener('click', function () { window.scrollTo(0, 0); location.reload(); });
   }
 
@@ -1154,10 +1205,11 @@
     buildDeco(); buildHud(); initCountdown();
     initGate(); initCake(); initBalloons(); initDeck(); initBooth(); initGifts(); initLetter(); initEggs();
     watchCurrent();
+    BGM.prepare();
 
     var mute = $('#mute');
     mute.addEventListener('click', function () {
-      var m = !Snd.isMuted(); Snd.setMuted(m);
+      var m = !Snd.isMuted(); Snd.setMuted(m); BGM.setMuted(m);
       mute.setAttribute('aria-pressed', m ? 'true' : 'false');
       mute.setAttribute('aria-label', m ? 'Bật âm thanh' : 'Tắt âm thanh');
     });
