@@ -12,7 +12,8 @@
   var CONFIG = {
     ten: 'Diễm Anh',
     // Nhạc nền phát từ YouTube (HIEUTHUHAI - SINH NHẬT). Đổi bài: thay videoId. Tắt nhạc: xóa cả dòng nhacNen. amLuong 0 đến 100.
-    nhacNen: { videoId: 'S7KA4tQ483o', amLuong: 45 },
+    // gioiThieuDen = giây kết thúc đoạn nhạc dạo đầu (phát lúc mở quà), sau bài Happy Birthday thì nhạc chính vào từ giây này.
+    nhacNen: { videoId: 'S7KA4tQ483o', amLuong: 45, gioiThieuDen: 12 },
 
     // 8 ảnh nằm sau 8 quả bóng bay
     anhBongBay: [
@@ -210,16 +211,38 @@
      NHẠC NỀN: phát qua trình phát YouTube (không tải bài hát về, không chép vào trang)
      ------------------------------------------------------------------ */
   var BGM = (function () {
-    var VID = CONFIG.nhacNen && CONFIG.nhacNen.videoId, VOL = (CONFIG.nhacNen && CONFIG.nhacNen.amLuong) || 45;
-    var p = null, ready = false, want = false, muted = false, cur = 0, timer = 0, duckT = 0;
+    var C = CONFIG.nhacNen || {};
+    var VID = C.videoId, VOL = C.amLuong || 45, INTRO = C.gioiThieuDen || 12;
+    var p = null, ready = false, want = false, muted = false, cur = 0, timer = 0, duckT = 0, watch = 0;
+    var phase = 'idle';            // idle, intro, wait, hb, main
     function setV(v) { cur = v; try { p.setVolume(Math.round(v)); } catch (e) {} }
-    function fadeTo(v, ms) {
+    function fadeTo(v, ms, done) {
       clearInterval(timer); if (!ready) return;
       var from = cur, t0 = Date.now(); ms = ms || 800;
       timer = setInterval(function () {
         var k = Math.min(1, (Date.now() - t0) / ms); setV(from + (v - from) * k);
-        if (k >= 1) clearInterval(timer);
+        if (k >= 1) { clearInterval(timer); if (done) done(); }
       }, 40);
+    }
+    function pause() { try { p.pauseVideo(); } catch (e) {} }
+    function playFrom(sec, fade) {
+      try { p.seekTo(sec, true); p.playVideo(); } catch (e) {}
+      setV(0); fadeTo(VOL, fade || 1500);
+    }
+    function startIntro() {
+      phase = 'intro'; playFrom(0, 1200);
+      clearInterval(watch);
+      watch = setInterval(function () {
+        if (phase !== 'intro') { clearInterval(watch); return; }
+        var t = 0; try { t = p.getCurrentTime(); } catch (e) {}
+        if (t >= INTRO - 0.9) {
+          clearInterval(watch); phase = 'wait';
+          fadeTo(0, 800, pause);
+        }
+      }, 80);
+    }
+    function startMain() {
+      phase = 'main'; clearInterval(watch); playFrom(INTRO, 1200);
     }
     function prepare() {
       if (!VID || p || !/^https?:$/.test(location.protocol)) return;
@@ -231,8 +254,8 @@
             width: 200, height: 200, videoId: VID,
             playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0, fs: 0, iv_load_policy: 3, origin: location.origin },
             events: {
-              onReady: function () { ready = true; setV(0); if (muted) p.mute(); if (want) { p.playVideo(); fadeTo(VOL, 1800); } },
-              onStateChange: function (e) { if (e.data === 0) { p.seekTo(0); p.playVideo(); } },
+              onReady: function () { ready = true; setV(0); if (muted) p.mute(); if (want && phase === 'idle') startIntro(); },
+              onStateChange: function (e) { if (e.data === 0 && phase === 'main') { playFrom(INTRO, 800); } },
               onError: function () { want = false; }
             }
           });
@@ -242,14 +265,17 @@
     }
     return {
       prepare: prepare,
+      // chạm hộp quà lần đầu: phát đoạn nhạc dạo đầu
       start: function () {
         if (want) return; want = true;
-        if (ready) { try { p.playVideo(); } catch (e) {} fadeTo(VOL, 1800); }
+        if (ready && phase === 'idle') startIntro();
       },
-      duck: function (ms) {
+      // khi vang bài Happy Birthday: tắt hẳn nhạc nền, bài kia hết mới vào đoạn nhạc chính từ đầu
+      hb: function (ms) {
         if (!ready || !want) return;
-        clearTimeout(duckT); fadeTo(0, 600);
-        duckT = setTimeout(function () { fadeTo(VOL, 2200); }, ms + 400);
+        clearTimeout(duckT); clearInterval(watch); phase = 'hb';
+        fadeTo(0, 500, pause);
+        duckT = setTimeout(startMain, ms + 500);
       },
       setMuted: function (m) { muted = m; if (ready) { try { m ? p.mute() : p.unMute(); } catch (e) {} } }
     };
@@ -687,7 +713,7 @@
     var ambient = null, visible = true;
     function party() {
       scene.classList.add('is-party');
-      BGM.duck(Snd.melody() * 1000);
+      BGM.hb(Snd.melody() * 1000);
       var vp = FX.viewport();
       var seq = [[.5, .26, 0], [.2, .36, 380], [.8, .32, 760], [.36, .22, 1200], [.66, .24, 1500]];
       seq.forEach(function (s) { setTimeout(function () { FX.rocket(vp.w * s[0], vp.h * s[1], {}); }, s[2]); });
@@ -1114,7 +1140,7 @@
       });
       setTimeout(function () { FX.rocket(v.w * .5, v.h * .3, { heart: true, color: '#F2426E', add: false }); FX.cannon('l'); FX.cannon('r'); }, 1500);
     });
-    $('#again').addEventListener('click', function () { Snd.init(); BGM.duck(Snd.melody() * 1000); toast('Chúc mừng sinh nhật!'); });
+    $('#again').addEventListener('click', function () { Snd.init(); BGM.hb(Snd.melody() * 1000); toast('Chúc mừng sinh nhật!'); });
     $('#restart').addEventListener('click', function () { window.scrollTo(0, 0); location.reload(); });
   }
 
