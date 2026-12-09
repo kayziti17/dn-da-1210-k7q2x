@@ -6,10 +6,16 @@
 <title>Chúc mừng sinh nhật Diễm Anh</title>
 <meta name="description" content="Một món quà nhỏ gửi Trần Diễm Anh nhân ngày sinh nhật 10 tháng 12.">
 <meta name="theme-color" content="#FFD3DF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diễm Anh">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 56C10 40 6 28 6 20a14 14 0 0 1 26-7 14 14 0 0 1 26 7c0 8-4 20-26 36z' fill='%23F2426E' stroke='%233B1330' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -224,11 +230,25 @@
       <button class="btn" id="boom" type="button">Bắn pháo hoa</button>
       <button class="btn btn--ghost" id="again" type="button">Nghe lại bài hát</button>
       <button class="btn btn--ghost" id="restart" type="button">Xem lại từ đầu</button>
+      <button class="btn btn--ghost btn--install" id="install" type="button" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><rect x="4" y="17" width="16" height="3.5" rx="1.5"/></svg>
+        Lưu vào màn hình
+      </button>
     </div>
     <p class="foot">Làm riêng cho Diễm Anh, 10.12.2007 đến 10.12.2026.</p>
   </section>
 
 </main>
+
+<div class="sheet" id="installSheet" hidden>
+  <div class="sheet__bg" data-close></div>
+  <div class="sheet__box" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle">Lưu vào màn hình</h3>
+    <ol class="sheet__steps" id="sheetSteps"></ol>
+    <p class="sheet__note">Mở bằng Safari hoặc Chrome, không mở trong Zalo hay Messenger nhé.</p>
+    <button class="btn" type="button" data-close>Đã hiểu</button>
+  </div>
+</div>
 
 <div class="lightbox" id="lightbox" hidden>
   <button class="lightbox__close" id="lbClose" type="button" aria-label="Đóng ảnh">
@@ -240,7 +260,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="vendor/gsap.min.js"></script>
-<script src="loi-nhan.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="loi-nhan.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

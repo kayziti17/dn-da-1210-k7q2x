@@ -1225,11 +1225,48 @@
   }
 
   /* ------------------------------------------------------------------
+     LƯU VÀO MÀN HÌNH (cài thành web app)
+     ------------------------------------------------------------------ */
+  function initInstall() {
+    var btn = $('#install'), sheet = $('#installSheet'), steps = $('#sheetSteps'), deferred = null;
+    var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    if (!btn || standalone) return;
+    var ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 7.5 12 4l4 3.5"/><path d="M6 11H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/></svg>';
+    var DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+    var STEPS = ios
+      ? ['Chạm nút Chia sẻ ' + SHARE + ' ở thanh dưới của Safari', 'Kéo xuống và chọn "Thêm vào Màn hình chính"', 'Chạm "Thêm" ở góc trên bên phải']
+      : ['Chạm nút menu ' + DOTS + ' ở góc trên của trình duyệt', 'Chọn "Thêm vào màn hình chính" hoặc "Cài đặt ứng dụng"', 'Chạm "Cài đặt" hoặc "Thêm"'];
+    steps.innerHTML = STEPS.map(function (s, i) { return '<li><i>' + (i + 1) + '</i><span>' + s + '</span></li>'; }).join('');
+
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+    window.addEventListener('appinstalled', function () { btn.hidden = true; toast('Đã lưu vào màn hình!'); });
+
+    function close() { sheet.hidden = true; }
+    $$('[data-close]', sheet).forEach(function (el) { el.addEventListener('click', close); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) close(); });
+    btn.addEventListener('click', function () {
+      Snd.init(); Snd.pop();
+      if (deferred) {
+        var d = deferred; deferred = null;
+        d.prompt();
+        d.userChoice.then(function (r) { if (r && r.outcome === 'accepted') btn.hidden = true; }).catch(function () {});
+      } else {
+        sheet.hidden = false;
+      }
+    });
+    btn.hidden = false;
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
+  }
+
+  /* ------------------------------------------------------------------
      KHỞI TẠO
      ------------------------------------------------------------------ */
   function init() {
     buildDeco(); buildHud(); initCountdown();
-    initGate(); initCake(); initBalloons(); initDeck(); initBooth(); initGifts(); initLetter(); initEggs();
+    initGate(); initCake(); initBalloons(); initDeck(); initBooth(); initGifts(); initLetter(); initEggs(); initInstall();
     watchCurrent();
     BGM.prepare();
 
